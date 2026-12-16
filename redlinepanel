@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+# Branded management wrapper; core CLI and data paths remain compatible.
+set -euo pipefail
+DIR=/usr/local/rpanel
+if [[ -t 1 && ${TERM:-dumb} != dumb && -z ${NO_COLOR:-} ]]; then
+  R=$'\033[1;31m'; C=$'\033[1;36m'; G=$'\033[1;32m'; W=$'\033[1;37m'; Y=$'\033[1;33m'; N=$'\033[0m'
+else R=''; C=''; G=''; W=''; Y=''; N=''; fi
+trap 'printf "%s" "$N"' EXIT
+core() { (cd "$DIR" && "$DIR/rpanel" -config "$DIR/config.json" "$@"); }
+heading() { printf '\n%s====================================================%s\n%s  REDLINEPANEL | 3X-UI Reseller Management%s\n%s  @RedLineVpn | https://t.me/RedLineVpn%s\n%s====================================================%s\n' "$R" "$N" "$W" "$N" "$C" "$N" "$R" "$N"; }
+help_text() {
+  heading
+  printf '%s  redlinepanel check%s        Test 3x-ui connection\n' "$C" "$N"
+  printf '%s  redlinepanel setup%s        Configure connection and domains\n' "$C" "$N"
+  printf '%s  redlinepanel restart%s      Restart service\n' "$C" "$N"
+  printf '%s  redlinepanel status%s       Service status\n' "$C" "$N"
+  printf '%s  redlinepanel logs%s         View live logs\n' "$C" "$N"
+  printf '%s  redlinepanel set-admin USER PASS%s  Set administrator\n' "$C" "$N"
+  printf '%s  redlinepanel reset-2fa%s    Reset administrator 2FA\n' "$C" "$N"
+  printf '%s  redlinepanel uninstall%s    Remove panel (keep data by default)\n' "$C" "$N"
+}
+uninstall_panel() {
+  heading
+  local answer purge=0
+  if [[ $(id -u) != 0 ]]; then
+    printf '%sRun as root: sudo redlinepanel uninstall%s\n' "$R" "$N" >&2
+    return 1
+  fi
+  if [[ ! -t 0 ]]; then
+    printf '%sUninstall requires interactive confirmation.%s\n' "$Y" "$N" >&2
+    return 1
+  fi
+  if [[ -L "$DIR" || -L /etc/systemd/system/rpanel.service ]]; then
+    printf '%sUnexpected symbolic link; uninstall stopped. Inspect the installation manually.%s\n' "$R" "$N" >&2
+    return 1
+  fi
+  if [[ -f /etc/systemd/system/rpanel.service ]] && ! grep -Fxq 'Description=RedLinePanel reseller management (RedLineVpn)' /etc/systemd/system/rpanel.service; then
+    printf '%sService is not recognized as RedLinePanel; uninstall stopped.%s\n' "$R" "$N" >&2
+    return 1
+  fi
+  if [[ ! -f /etc/systemd/system/rpanel.service ]] && systemctl cat rpanel.service >/dev/null 2>&1; then
+    printf '%sUnexpected service location; uninstall stopped.%s\n' "$R" "$N" >&2
+    return 1
+  fi
+  printf '%sThis removes the reseller service rpanel (RedLinePanel), not the main 3X-UI service.%s\n' "$Y" "$N"
+  printf 'Remove RedLinePanel? Type UNINSTALL to continue: '
+  read -r answer || return 1
+  if [[ $answer != UNINSTALL ]]; then
+    printf '%sUninstall cancelled.%s\n' "$Y" "$N"
+    return 0
+  fi
+  printf '\nKeep configuration, user data and local SSL certificates in %s? [Y/n]: ' "$DIR"
+  read -r answer || return 1
+  if [[ $answer == [nN] ]]; then
+    printf '%sWARNING: All files in %s will be permanently deleted.%s\n' "$R" "$DIR" "$N"
+    printf 'Type DELETE-DATA to confirm permanent deletion: '
+    read -r answer || return 1
+    if [[ $answer == DELETE-DATA ]]; then purge=1; else printf 'Uninstall cancelled.\n'; return 0; fi
+  fi
+  if [[ -e /etc/systemd/system/rpanel.service ]] || systemctl cat rpanel.service >/dev/null 2>&1; then
+    systemctl stop rpanel.service || { printf 'Could not stop service; nothing deleted.\n' >&2; return 1; }
+    systemctl disable rpanel.service || { printf 'Could not disable service; nothing deleted.\n' >&2; return 1; }
+  fi
+  rm -f -- /etc/systemd/system/rpanel.service || return 1
+  if [[ -L /etc/systemd/system/redlinepanel.service ]]; then
+    case "$(readlink /etc/systemd/system/redlinepanel.service)" in
+      rpanel.service|/etc/systemd/system/rpanel.service) rm -f -- /etc/systemd/system/redlinepanel.service || return 1 ;;
+    esac
+  fi
+  systemctl daemon-reload || return 1
+  if (( purge )); then
+    rm -rf -- "$DIR" || return 1
+  else
+    rm -f -- "$DIR/rpanel" || return 1
+    printf '%sData and local certificates retained in %s.%s\n' "$G" "$DIR" "$N"
+  fi
+  rm -f -- /usr/local/bin/rpanel /usr/local/bin/redlinepanel || return 1
+  printf '%s[OK]%s RedLinePanel uninstalled. External SSL, firewall and main 3X-UI were not changed.\n' "$G" "$N"
+  exit 0
+}
+dispatch() {
+  local action=${1:-help}; [[ $# -eq 0 ]] || shift
+  case "$action" in
+    check) heading; core check "$@" ;;
+    setup) heading; printf '%s' "$C"; local rc=0; core setup "$@" || rc=$?; printf "%s" "$N"; (( rc == 0 )) || return "$rc"; printf '%s\n%sRun redlinepanel restart to apply changes.%s\n' "$N" "$Y" "$N" ;;
+    restart) systemctl restart rpanel || return $?; printf '%s[OK]%s RedLinePanel restarted.\n' "$G" "$N" ;;
+    status) systemctl status rpanel --no-pager ;;
+    logs) journalctl -u rpanel -f "$@" ;;
+    set-admin|reset-2fa) core "$action" "$@" ;;
+    uninstall) uninstall_panel ;;
+    help|-h|--help) help_text ;;
+    *) printf '%sUnknown command: %s%s\n' "$R" "$action" "$N" >&2; help_text; return 2 ;;
+  esac
+}
+if [[ $# -gt 0 ]]; then dispatch "$@"; exit; fi
+if [[ ! -t 0 || ! -t 1 ]]; then help_text; exit; fi
+while :; do
+  heading
+  printf '  %s[1]%s Check connection\n  %s[2]%s Setup\n  %s[3]%s Restart\n  %s[4]%s Status\n  %s[5]%s Live logs\n  %s[6]%s Uninstall\n  %s[0]%s Exit\n' "$R" "$N" "$R" "$N" "$R" "$N" "$R" "$N" "$R" "$N" "$R" "$N" "$R" "$N"
+  printf '\n%sSelect an option >%s ' "$C" "$N"; read -r opt || exit 0
+  case "$opt" in
+    1) dispatch check || true ;; 2) dispatch setup || true ;; 3) dispatch restart || true ;; 4) dispatch status || true ;; 5) dispatch logs || true ;; 6) dispatch uninstall || true ;; 0) exit 0 ;; *) printf '%sInvalid option.%s\n' "$Y" "$N" ;;
+  esac
+  printf '\n%sPress Enter to continue...%s' "$C" "$N"; read -r _ || exit 0
+done

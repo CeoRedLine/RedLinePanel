@@ -1,0 +1,8 @@
+config.json
+data.json
+certs/
+*.pem
+*.key
+.env
+*.tar.gz
+*.zip
