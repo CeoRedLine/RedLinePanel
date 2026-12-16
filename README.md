@@ -12,8 +12,8 @@
 ![Status](https://img.shields.io/badge/Status-Testing-eab308?style=for-the-badge)
 
 [![Telegram](https://img.shields.io/badge/Telegram-%40RedLineVpn-229ED9?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/RedLineVpn)
-[![Support](https://img.shields.io/badge/Support-GitHub%20Issues-e53935?style=for-the-badge&logo=github&logoColor=white)](https://github.com/mani1234mk/RedLinePanel/issues/new)
-[![GitHub](https://img.shields.io/badge/Project-GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/mani1234mk/RedLinePanel)
+[![Support](https://img.shields.io/badge/Support-GitHub%20Issues-e53935?style=for-the-badge&logo=github&logoColor=white)](https://github.com/CeoRedLine/RedLinePanel/issues/new)
+[![GitHub](https://img.shields.io/badge/Project-GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/CeoRedLine/RedLinePanel)
 
 [نصب سریع](#installation) • [مدیریت](#management) • [حذف](#uninstall) • [پشتیبانی](#support) • [راهنمای کامل فارسی](README-fa.md)
 
@@ -59,14 +59,14 @@ apt-get update && apt-get install -y curl tar python3 iproute2 coreutils socat
 پس از آپلود کامل پروژه در شاخه `main` مخزن عمومی، وارد SSH سرور شوید و با کاربر root دستور زیر را اجرا کنید:
 
 ```bash
-curl -fsSL https://github.com/mani1234mk/RedLinePanel/archive/refs/heads/main.tar.gz -o RedLinePanel.tar.gz && tar xzf RedLinePanel.tar.gz && cd RedLinePanel-main && bash install.sh
+curl -fsSL https://github.com/CeoRedLine/RedLinePanel/archive/refs/heads/main.tar.gz -o RedLinePanel.tar.gz && tar xzf RedLinePanel.tar.gz && cd RedLinePanel-main && bash install.sh
 ```
 
 <details>
 <summary>روش جایگزین با Git</summary>
 
 ```bash
-git clone https://github.com/mani1234mk/RedLinePanel.git && cd RedLinePanel && sudo bash install.sh
+git clone https://github.com/CeoRedLine/RedLinePanel.git && cd RedLinePanel && sudo bash install.sh
 ```
 
 </details>
@@ -147,7 +147,7 @@ redlinepanel uninstall
 
 <div align="center">
 
-[![Ask a question](https://img.shields.io/badge/ASK%20A%20QUESTION-GitHub%20Issues-e53935?style=for-the-badge&logo=github&logoColor=white)](https://github.com/mani1234mk/RedLinePanel/issues/new)
+[![Ask a question](https://img.shields.io/badge/ASK%20A%20QUESTION-GitHub%20Issues-e53935?style=for-the-badge&logo=github&logoColor=white)](https://github.com/CeoRedLine/RedLinePanel/issues/new)
 [![Telegram channel](https://img.shields.io/badge/TELEGRAM-RedLineVpn-229ED9?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/RedLineVpn)
 
 </div>
@@ -175,6 +175,6 @@ RedLinePanel provides a branded Bash installer and management wrapper for the su
 
 **REDLINEPANEL · @RedLineVpn**
 
-[GitHub](https://github.com/mani1234mk/RedLinePanel) · [Telegram](https://t.me/RedLineVpn) · [Support](https://github.com/mani1234mk/RedLinePanel/issues)
+[GitHub](https://github.com/CeoRedLine/RedLinePanel) · [Telegram](https://t.me/RedLineVpn) · [Support](https://github.com/CeoRedLine/RedLinePanel/issues)
 
 </div>
