@@ -21,7 +21,7 @@
 پس از انتشار کامل فایل‌ها در مخزن عمومی GitHub، با دسترسی root اجرا کنید:
 
 ```bash
-curl -fsSL https://github.com/mani1234mk/RedLinePanel/archive/refs/heads/main.tar.gz -o RedLinePanel.tar.gz && tar xzf RedLinePanel.tar.gz && cd RedLinePanel-main && bash install.sh
+curl -fsSL https://github.com/CeoRedLine/RedLinePanel/archive/refs/heads/main.tar.gz -o RedLinePanel.tar.gz && tar xzf RedLinePanel.tar.gz && cd RedLinePanel-main && bash install.sh
 ```
 
 ![مراحل نصب](assets/install-workflow.png)
